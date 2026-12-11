@@ -1,6 +1,6 @@
 🧬 ChimeraX-SenseNet
 > **Interactive SenseNet / Cytoscape residue contact networks inside UCSF ChimeraX.**
-> Clickable 2D map linked to the 3D structure • shortest paths • hubs • atom-level contacts • MD contact timelines (DCD / XTC / TRR).
+> Clickable 2D map linked to the 3D structure • shortest paths • hubs • atom-level contacts • MD contact timelines (DCD / XTC / TRR).<\br>
 ![ChimeraX](https://img.shields.io/badge/ChimeraX-%E2%89%A5%201.12-1f6feb)
 ![Python](https://img.shields.io/badge/python-bundled%20with%20ChimeraX-3776AB?logo=python&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey)

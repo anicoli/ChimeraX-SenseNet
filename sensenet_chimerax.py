@@ -7,12 +7,12 @@
 #
 # Commands
 #   sensenet gui        the SenseNet window (opens automatically): load files, interactive map
-#                       in the CELL 2 style, selection, shortest path, save map as SVG
+#                       (helical TM layout for GPCRs), selection, shortest path, save map as SVG
 #   sensenet savemap [file.svg]   save the map of the window as SVG
 #   sensenet open <edge.csv> [nodes <nodes.csv>] [graphml <file.graphml>] [structure #1]
 #                 [minWeight 0] [minRadius 0.05] [maxRadius 0.45] [color gray] [regions true|false]
 #       Draws every residue-residue contact as a cylinder between CA atoms
-#       (radius ~ sen/weight). nodes = *_nodes_enriched.csv from CELL 2 (UniProt, BW, regions)
+#       (radius ~ sen/weight). nodes = node table CSV (optional columns UNIPROT_ID, BW, GPCRdb, CHAIN)
 #       or the raw SenseNet node table.
 #
 #   sensenet map [width 900] [height 800]
@@ -315,7 +315,7 @@ def map_layout(names, coords, nodes, iters=300):
 
 
 def helical_layout(names, nodes, min_dist=0.21):
-    """Same layout as CELL 2 (LAYOUT = "helical"): TM1-7 as columns (extracellular on top),
+    """GPCR helical layout: TM1-7 as columns (extracellular on top),
     residues placed by BW number on a helical wheel, loops between helices, H8 below.
     Returns {name: (x, y)} in layout units, or None when too few nodes have a BW number."""
     import numpy as np
@@ -397,7 +397,7 @@ def _relax(xy, min_dist, iters=400):
 
 
 def network_payload(names, coords, edges, nodes, title="", info=""):
-    """Data for the GUI map: helical layout from BW numbers (as CELL 2), otherwise a 2D
+    """Data for the GUI map: helical layout from BW numbers, otherwise a 2D
     projection of the 3D structure."""
     import numpy as np
     xy = helical_layout(names, nodes)
@@ -517,7 +517,7 @@ input[type=number]{width:58px;border:1px solid var(--line);border-radius:6px;pad
     <h2><span class="n">1</span>Files</h2>
     <div class="row"><label class="k">Structure</label><select id="model"></select><button id="bpdb" title="Open a PDB file">Open…</button></div>
     <div class="row"><label class="k">Edges</label><div class="file" id="f_edges">edge table (.csv)</div><button data-browse="edges">…</button></div>
-    <div class="row"><label class="k">Nodes</label><div class="file" id="f_nodes">nodes_enriched.csv (cell 2)</div><button data-browse="nodes">…</button></div>
+    <div class="row"><label class="k">Nodes</label><div class="file" id="f_nodes">node table (optional)</div><button data-browse="nodes">…</button></div>
     <div class="row"><label class="k">GraphML</label><div class="file" id="f_graphml">optional</div><button data-browse="graphml">…</button></div>
     <div class="row"><label class="k">Edge value</label><select id="wby"><option value="weight">SenseNet weight</option><option value="occupancy">occupancy (avg. occurrence)</option></select></div>
     <button class="primary" id="bload">Load network</button>
@@ -664,7 +664,7 @@ function loadNetwork(data){
   if(D.warn) status(D.warn, true);
 }
 
-// ---------- centrality (unweighted betweenness as in cell 2, degree, strength) ----------
+// ---------- centrality (unweighted betweenness, degree, strength) ----------
 function centrality(){
   const ids = D.nodes.map(n => n.id), btw = {}; ids.forEach(i => btw[i] = 0);
   for(const s0 of ids){                                    // Brandes
@@ -1315,7 +1315,7 @@ def sensenet_open(session, edges, nodes=None, graphml=None, structure=None, min_
                   by_net_number={int(RES_NODE.match(n).group("ri")): r for n, r in res_of.items() if r is not None and not RES_NODE.match(n).group("ch").strip()})
     session.logger.info("sensenet: residue numbering — " + ", ".join(f"{k} {v}/{len(names)} match" for k, v in scores.items())
                         + f" → using '{used}'" + ("" if "uniprot" in scores else
-                        " (give the enriched node table from CELL 2 to match a UniProt-numbered PDB)"))
+                        " (give a node table with a UNIPROT_ID column to match a UniProt-numbered PDB)"))
     session.logger.info(
         f"sensenet: {drawn} contacts drawn on #{structure.id_string} (weights {lo:.1f}–{hi:.1f}; "
         f"{len(atom_edges)} atom-level edges available)")
@@ -1690,7 +1690,7 @@ def _gui_payload():
                         title=f"{s.name} — contact network", info=info)
     p["weight_by"] = wb
     nodes_ok = sum(1 for n in names if (_STATE["nodes"].get(n, {}).get("BW") or "").strip())
-    p["warn"] = "" if nodes_ok else "No BW numbers in the node table: load *_nodes_enriched.csv (cell 2) for the helical map."
+    p["warn"] = "" if nodes_ok else "No BW numbers in the node table: add a BW column to the node table for the GPCR helical map."
     return p
 
 
